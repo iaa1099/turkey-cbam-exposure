@@ -22,7 +22,7 @@ fact, not derived from a repo artifact — verify independently before citing.
 | `output/electricity_grid_intensity_bases.csv` | Yes | `ember_iea_benchmark`, `grid_intensity_ncg_adjusted`, `geothermal_ncg_delta` (3 rows) |
 | `output/electricity_renewable_sweep.csv` | Yes | 21-row renewable-share sweep (0–100%, 5pp step): renewable_share, intensity, exposure |
 | `output/electricity_exposure_current.csv` | Yes | Current-state exposure, `exported_mwh` and its two border components, source, reference year, PROVISIONAL status |
-| Cross-sector (6-good) exposure ranking CSV | **Not found** | The 68% / 91% / 23% / 7% / 2% sector figures exist only as LOCKED prose in `MODEL_SPEC.md` ("Design decisions"). No underlying per-sector exposure CSV was found in this repo — flagged, not fabricated. |
+| `output/cbam_cross_sector_exposure.csv` | Yes | Sector exposure ranking across the five direct-emissions goods (electricity excluded — separate good, different units). Built by `features/crossSectorExposure.py`. |
 
 ---
 
@@ -63,9 +63,10 @@ fact, not derived from a repo artifact — verify independently before citing.
 
 | Figure | Precise value (as persisted) | Prose form | Citable source | Repo file | Status |
 |---|---|---|---|---|---|
-| Steel share of CBAM exposure | 68% | "68%" | MODEL_SPEC.md, "Design decisions" | MODEL_SPEC.md (no backing CSV found) | LOCKED |
-| Steel + cement share | 91% | "91%" — the two-sector cliff | MODEL_SPEC.md, "Design decisions" | MODEL_SPEC.md (no backing CSV found) | LOCKED |
-| Cement / aluminium / fertilisers / hydrogen shares | 23% / 7% / 2% / ~0% | as listed | MODEL_SPEC.md, "Design decisions" | MODEL_SPEC.md (no backing CSV found) | LOCKED |
+| Steel share of CBAM exposure | 0.689731 (68.97%) | "69%" | Row `Iron and steel`, `share_of_total` | `output/cbam_cross_sector_exposure.csv` | LOCKED |
+| Steel + cement share | 0.689731 + 0.216175 = 0.905907 (90.59%) | "91%" — the two-sector cliff | Derived: sum of `share_of_total`, rows `Iron and steel` + `Cement` | `output/cbam_cross_sector_exposure.csv` | LOCKED |
+| Cement / aluminium / fertilisers / hydrogen shares | 0.216175 / 0.069961 / 0.021090 / 0.003043 (21.62% / 7.00% / 2.11% / 0.30%) | "22% / 7% / 2% / 0.3%" | `share_of_total`, rows `Cement` / `Aluminium` / `Fertilisers` / `Hydrogen` | `output/cbam_cross_sector_exposure.csv` | LOCKED |
+| Cement data caveat | 7 of 8 cement CN codes use the generic EU default direct value (`is_fallback`); only CN 25233000 is Türkiye-specific | footnote: "cement is the least Türkiye-specific sector figure" | Row `Cement`, `method` column | `output/cbam_cross_sector_exposure.csv` | LOCKED (footnote) |
 
 ### Steel clustering parameters
 
@@ -167,6 +168,6 @@ Note (cross-reference, not a contradiction): 7308's `direct_intensity` (5.52) si
 
 | Claim | Supporting figures | Status |
 |---|---|---|
-| ~91% of CBAM exposure (steel + cement) is direct-emissions, grid-independent — does not move with the renewable buildout | Steel 68% + cement 23% = 91% (MODEL_SPEC.md, "Design decisions"); steel model is direct-emissions-only (MODEL_SPEC.md, "Scope and framing") | LOCKED |
+| ~91% of CBAM exposure (steel + cement) is direct-emissions, grid-independent — does not move with the renewable buildout | Steel 68.97% + cement 21.62% = 90.59% (`output/cbam_cross_sector_exposure.csv`); steel model is direct-emissions-only (MODEL_SPEC.md, "Scope and framing") | LOCKED |
 | The renewable-generation link exists in exactly one place — the electricity good — and even there it has a floor, not a path to zero | `grid_intensity_ncg_adjusted` 0.4681 → sweep floor 0.067 at 100% share (`output/electricity_renewable_sweep.csv`); floor is non-zero because geothermal keeps its real 0.887 factor | LOCKED |
 | The one lever's own reported magnitude is provisional and understated by both accounting basis (geothermal NCG) and by data status (exported_mwh) | 5.8% NCG understatement (LOCKED) + exported_mwh/exposure PROVISIONAL, stated as a floor not a point estimate | Mixed — see per-row status above |
